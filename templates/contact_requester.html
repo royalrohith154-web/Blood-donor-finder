@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contact Requester</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .contact-container {
+            max-width: 500px;
+            margin: 60px auto;
+            padding: 30px;
+            background: white;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .contact-container h2 {
+            color: #b30000;
+        }
+
+        .phone-number {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 25px 0;
+        }
+
+        .call-btn {
+            display: inline-block;
+            padding: 13px 30px;
+            background: green;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .back-btn {
+            display: block;
+            margin-top: 25px;
+            color: #b30000;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contact-container">
+
+    <h2>Contact Requester</h2>
+
+    <p>You can contact {{ patient_name }} about this blood request.</p>
+
+    <div class="phone-number">
+        {{ phone }}
+    </div>
+
+    <a href="tel:{{ phone }}" class="call-btn">
+        📞 Call Requester
+    </a>
+    <a href="https://wa.me/91{{ phone }}?text=Hello%2C%20I%20saw%20your%20blood%20request%20on%20Blood%20Donor%20Finder.%20I%20would%20like%20to%20help."
+       class="call-btn"
+       style="background: #25D366; margin-top: 12px;"
+       target="_blank"
+       rel="noopener noreferrer">
+       WhatsApp Requester
+    </a>
+
+    <a href="/blood-requests" class="back-btn">
+        ← Back to Blood Requests
+    </a>
+
+</div>
+
+</body>
+</html>

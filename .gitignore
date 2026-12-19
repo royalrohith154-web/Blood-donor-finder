@@ -1,0 +1,9 @@
+
+.venv/
+__pycache__/
+*.pyc
+admin.env
+gmail.env
+donors.db
+.env
+.idea/

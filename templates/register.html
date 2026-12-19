@@ -1,0 +1,108 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Become a Donor - Blood Donor Finder</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>Blood Donor Finder</h2>
+
+        <div>
+            <a href="/">Home</a>
+            <a href="/register">Become a Donor</a>
+            <a href="/search">Find Donors</a>
+        </div>
+    </nav>
+
+    <section class="register-section">
+
+        <div class="register-container">
+
+            <h1>Become a Blood Donor</h1>
+
+            <p class="register-text">
+                Your registration can help connect people with
+                potential donors in their area.
+            </p>
+
+            <form method="POST">
+
+                <label>Full Name</label>
+                <input type="text" name="name"
+                       placeholder="Enter your full name" required>
+
+                <label>Age</label>
+                <input type="number" name="age"
+                       placeholder="Enter your age"
+                       min="18" max="65" required>
+
+                <label>Blood Group</label>
+                <select name="blood_group" required>
+                    <option value="">Select Blood Group</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                </select>
+
+                <label>City</label>
+                <input type="text" name="city"
+                       placeholder="Enter your city" required>
+
+                <label>Phone Number</label>
+                <input type="tel" name="phone"
+                       placeholder="Enter your phone number"
+                       pattern="[0-9]{10}" required>
+
+                <!-- New Email Field -->
+                <label>Email Address</label>
+                <input type="email" name="email"
+                       placeholder="Enter your email address" required>
+
+                <!-- Email Alert Consent -->
+                <div style="margin: 15px 0;">
+                    <label style="display: flex; align-items: flex-start; gap: 10px;">
+                        <input type="checkbox"
+                               name="email_alerts"
+                               value="yes"
+                               required
+                               style="width: auto; margin-top: 4px;">
+
+                        <span>
+                            I agree to receive blood request
+                            notifications through email.
+                        </span>
+                    </label>
+                </div>
+
+                <button type="submit" class="register-btn">
+                    Register as Donor
+                </button>
+
+            </form>
+
+            <p class="back-link">
+                <a href="/">← Back to Home</a>
+            </p>
+
+        </div>
+
+    </section>
+
+    <footer>
+        <p>Blood Donor Finder | Connecting Lives Through Donation</p>
+    </footer>
+
+</body>
+</html>
+```

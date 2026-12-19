@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - Blood Requests</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .requests-container {
+            padding: 30px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h2 {
+            color: #b30000;
+            text-align: center;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #b30000;
+            color: white;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .pending { color: #d97706; }
+        .verified { color: #2563eb; }
+        .completed { color: green; }
+        .rejected { color: red; }
+
+        .action-button {
+            padding: 8px 12px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .verify-btn { background: #2563eb; }
+        .complete-btn { background: green; }
+        .reject-btn { background: #b30000; }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #b30000;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="requests-container">
+
+    <a href="{{ url_for('admin_dashboard') }}"
+       class="back-button">
+        ← Back to Dashboard
+    </a>
+
+    <h2>🩸 Blood Requests Management</h2>
+
+    <div class="table-container">
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Blood Group</th>
+                <th>City</th>
+                <th>Contact</th>
+                <th>Units</th>
+                <th>Hospital</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            {% for r in requests %}
+
+            <tr>
+                <td>{{ r[0] }}</td>
+                <td>{{ r[1] }}</td>
+                <td>{{ r[2] }}</td>
+                <td>{{ r[3] }}</td>
+                <td>{{ r[4] }}</td>
+                <td>{{ r[5] }}</td>
+                <td>{{ r[6] }}</td>
+                <td>{{ r[7] }}</td>
+
+                <td class="status">
+                    {% if r[8] == "Pending" %}
+                        <span class="pending">Pending</span>
+                    {% elif r[8] == "Verified" %}
+                        <span class="verified">Verified</span>
+                    {% elif r[8] == "Completed" %}
+                        <span class="completed">Completed</span>
+                    {% elif r[8] == "Rejected" %}
+                        <span class="rejected">Rejected</span>
+                    {% else %}
+                        {{ r[8] }}
+                    {% endif %}
+                </td>
+
+                <td>
+
+                    {% if r[8] == "Pending" %}
+
+                    <form method="POST"
+                          action="{{ url_for('update_request_status', request_id=r[0]) }}">
+
+                        <button class="action-button verify-btn"
+                                name="status"
+                                value="Verified"
+                                type="submit">
+                            Verify
+                        </button>
+
+                        <button class="action-button reject-btn"
+                                name="status"
+                                value="Rejected"
+                                type="submit">
+                            Reject
+                        </button>
+
+                    </form>
+
+                    {% elif r[8] == "Verified" %}
+
+                    <form method="POST"
+                          action="{{ url_for('update_request_status', request_id=r[0]) }}">
+
+                        <button class="action-button complete-btn"
+                                name="status"
+                                value="Completed"
+                                type="submit">
+                            Mark Completed
+                        </button>
+
+                    </form>
+
+                    {% else %}
+
+                        No Action
+
+                    {% endif %}
+
+                </td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="10">
+                    No blood requests found.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

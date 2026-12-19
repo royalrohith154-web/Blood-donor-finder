@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Blood Donor Finder</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="home-page">
+
+    <!-- Navigation -->
+    <nav class="home-navbar">
+
+        <div class="home-logo">
+            <span>🩸</span> Blood Donor Finder
+        </div>
+
+        <div class="home-nav-links">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('register') }}">Register Donor</a>
+            <a href="{{ url_for('search') }}">Search Donors</a>
+            <a href="{{ url_for('request_blood') }}">Request Blood</a>
+            <a href="/blood-requests">Blood Requests</a>
+            <a href="{{ url_for('admin_login') }}"
+               class="home-admin-btn">Admin</a>
+        </div>
+
+    </nav>
+
+
+    <!-- Hero Section -->
+    <section class="home-hero">
+
+        <div class="home-hero-content">
+
+            <span class="home-tag">
+                ❤️ A SMALL ACT CAN SAVE A LIFE
+            </span>
+
+            <h1>
+                Every Drop of Blood
+                <span>Counts.</span>
+            </h1>
+
+            <p class="home-subtitle">
+                Connecting blood donors with people in need.
+                Find donors, register yourself, or request blood
+                through one simple platform.
+            </p>
+
+            <div class="home-buttons">
+
+                <a href="{{ url_for('search') }}"
+                   class="home-primary-btn">
+                    Find Blood Donors →
+                </a>
+
+                <a href="{{ url_for('register') }}"
+                   class="home-secondary-btn">
+                    Become a Donor
+                </a>
+
+            </div>
+
+            <div class="home-trust">
+                <span>✓ Easy Registration</span>
+                <span>✓ Search by Blood Group</span>
+                <span>✓ City-Based Search</span>
+            </div>
+
+        </div>
+
+
+        <!-- Right Side Illustration -->
+        <div class="home-hero-visual">
+
+            <div class="home-circle">
+
+                <div class="home-blood-icon">
+                    🩸
+                </div>
+
+                <div class="home-floating-card card-one">
+                    ❤️ Donate Blood
+                </div>
+
+                <div class="home-floating-card card-two">
+                    🤝 Help Someone
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Feature Section -->
+    <section class="home-features">
+
+        <div class="home-section-heading">
+            <span>HOW IT WORKS</span>
+            <h2>Help Someone in Three Steps</h2>
+            <p>Making blood donation connections easier.</p>
+        </div>
+
+        <div class="home-feature-grid">
+
+            <div class="home-feature-card">
+                <div class="home-feature-icon">👤</div>
+                <h3>Register as Donor</h3>
+                <p>
+                    Register your details and make yourself
+                    available to help people.
+                </p>
+            </div>
+
+            <div class="home-feature-card">
+                <div class="home-feature-icon">🔍</div>
+                <h3>Find Blood Donors</h3>
+                <p>
+                    Search registered donors using blood group
+                    and city.
+                </p>
+            </div>
+
+            <div class="home-feature-card">
+                <div class="home-feature-icon">🩸</div>
+                <h3>Request Blood</h3>
+                <p>
+                    Submit a blood request and let people
+                    know about the requirement.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Call to Action -->
+    <section class="home-cta">
+
+        <h2>Be Someone's Reason to Smile.</h2>
+
+        <p>
+            Your willingness to donate can make a meaningful
+            difference in someone's life.
+        </p>
+
+        <a href="{{ url_for('register') }}">
+            Register as a Donor →
+        </a>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="home-footer">
+
+        <h3>🩸 Blood Donor Finder</h3>
+
+        <p>Connecting Lives Through Blood Donation.</p>
+
+        <div>
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('search') }}">Search Donors</a>
+            <a href="/blood-requests">Blood Requests</a>
+        </div>
+
+        <small>© 2026 Blood Donor Finder. All rights reserved.</small>
+
+    </footer>
+
+</body>
+</html>

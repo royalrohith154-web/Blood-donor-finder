@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Donor</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="register-section">
+    <div class="register-container">
+
+        <h1>Edit Donor Details</h1>
+
+        <form method="POST">
+
+            <label>Name</label>
+            <input type="text" name="name"
+                   value="{{ donor[1] }}" required>
+
+            <label>Age</label>
+            <input type="number" name="age"
+                   value="{{ donor[2] }}" min="18" required>
+
+            <label>Blood Group</label>
+            <select name="blood_group" required>
+                {% for group in
+                ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                    <option value="{{ group }}"
+                    {% if donor[3] == group %}selected{% endif %}>
+                        {{ group }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>City</label>
+            <input type="text" name="city"
+                   value="{{ donor[4] }}" required>
+
+            <label>Phone</label>
+            <input type="tel" name="phone"
+                   value="{{ donor[5] }}" required>
+
+            <button type="submit" class="register-btn">
+                Update Donor
+            </button>
+
+        </form>
+
+        <p>
+            <a href="{{ url_for('admin_dashboard') }}">
+                Back to Dashboard
+            </a>
+        </p>
+
+    </div>
+</div>
+
+</body>
+</html>

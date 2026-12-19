@@ -1,0 +1,671 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - Blood Donor Finder</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .dashboard {
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #b30000;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        .top-buttons {
+            margin: 20px;
+        }
+
+        .top-buttons a {
+            display: inline-block;
+            padding: 12px 20px;
+            margin: 6px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+        }
+
+        .request-btn {
+            background: #b30000;
+        }
+
+        .logout {
+            background: #333;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            width: 220px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ccc;
+        }
+
+        .stat-card h2 {
+            color: #d62828;
+            font-size: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #d62828;
+            color: white;
+        }
+
+        tr:hover {
+            background: #fff5f5;
+        }
+
+        .edit-btn {
+            background: #1769aa;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            display: inline-block;
+            margin: 3px;
+        }
+
+        .delete-btn {
+            background: #d62828;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .availability-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            margin: 4px;
+        }
+
+        .available {
+            background: green;
+        }
+
+        .unavailable {
+            background: #777;
+        }
+
+        .chart-container {
+            width: 90%;
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px #ccc;
+        }
+
+        .bar-container {
+            max-width: 750px;
+        }
+
+        .filter-box {
+            background: white;
+            padding: 20px;
+            margin: 25px auto;
+            max-width: 950px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ccc;
+        }
+
+        .filter-box input,
+        .filter-box select {
+            padding: 11px;
+            margin: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            min-width: 170px;
+        }
+
+        .search-btn {
+            background: #d62828;
+            color: white;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .reset-btn {
+            background: #555;
+            color: white;
+            padding: 11px 22px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .pagination {
+            margin: 25px;
+            text-align: center;
+        }
+
+        .pagination a {
+            margin: 4px;
+        }
+
+        @media(max-width: 600px) {
+            .dashboard {
+                padding: 12px;
+            }
+
+            .filter-box input,
+            .filter-box select {
+                width: 90%;
+            }
+
+            .stat-card {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Dashboard Heading -->
+    <h1>🩸 Admin Dashboard</h1>
+    <p>Blood Donor Finder Management System</p>
+
+    <!-- Top Buttons -->
+    <div class="top-buttons">
+
+        <a href="{{ url_for('admin_requests') }}"
+           class="request-btn">
+            🩸 Manage Blood Requests
+        </a>
+
+        <a href="{{ url_for('admin_logout') }}"
+           class="logout">
+            Logout
+        </a>
+
+    </div>
+
+<!-- Statistics Cards -->
+<div class="stats">
+
+    <!-- Total Donors -->
+    <div class="stat-card">
+        <h2>{{ total_donors }}</h2>
+        <p>Total Registered Donors</p>
+    </div>
+
+    <!-- Blood Groups -->
+    <div class="stat-card">
+        <h2>{{ blood_stats|length }}</h2>
+        <p>Blood Groups Available</p>
+    </div>
+
+    <!-- Cities -->
+    <div class="stat-card">
+        <h2>{{ city_stats|length }}</h2>
+        <p>Cities Covered</p>
+    </div>
+
+    <!-- Total Blood Requests -->
+    <div class="stat-card">
+        <h2>{{ total_requests }}</h2>
+        <p>Total Blood Requests</p>
+    </div>
+
+    <!-- Pending Requests -->
+    <div class="stat-card">
+        <h2>{{ pending_requests }}</h2>
+        <p>Pending Requests</p>
+    </div>
+
+    <!-- Completed Requests -->
+    <div class="stat-card">
+        <h2>{{ completed_requests }}</h2>
+        <p>Completed Requests</p>
+    </div>
+
+</div>
+
+<!-- Recent Blood Requests -->
+<div class="recent-requests">
+
+    <h2>Recent Blood Requests</h2>
+    <p>Latest 5 blood requests submitted by users</p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient Name</th>
+                    <th>Blood Group</th>
+                    <th>City</th>
+                    <th>Units</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for req in recent_requests %}
+                <tr>
+                    <td>{{ req[0] }}</td>
+                    <td>{{ req[1] }}</td>
+                    <td>{{ req[2] }}</td>
+                    <td>{{ req[3] }}</td>
+                    <td>{{ req[4] }}</td>
+                    <td>
+                        {% if req[5] == 'Pending' %}
+                            <span class="status-pending">Pending</span>
+                        {% else %}
+                            <span class="status-completed">Completed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">No blood requests found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ url_for('admin_requests') }}" class="view-all">
+        View All Blood Requests
+    </a>
+
+</div>
+
+
+    <!-- Blood Group Statistics -->
+    <h2>Blood Group Statistics</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <tr>
+                <th>Blood Group</th>
+                <th>Total Donors</th>
+            </tr>
+
+            {% for group, count in blood_stats %}
+            <tr>
+                <td>{{ group }}</td>
+                <td>{{ count }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2">No donor data available.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="chart-container">
+        <h2>Blood Group Distribution</h2>
+        <canvas id="bloodChart"></canvas>
+    </div>
+
+    <!-- Bar Chart -->
+    <div class="chart-container bar-container">
+        <h2>Donors by City</h2>
+        <canvas id="cityChart"></canvas>
+    </div>
+
+    <!-- Registered Donors -->
+    <h2>Registered Donors</h2>
+
+    <!-- Search and Filter -->
+    <div class="filter-box">
+
+        <h3>Search and Filter Donors</h3>
+
+        <form method="GET"
+              action="{{ url_for('admin_dashboard') }}">
+
+            <input type="text"
+                   name="search"
+                   placeholder="Search donor name"
+                   value="{{ search }}">
+
+            <select name="blood_group">
+                <option value="">All Blood Groups</option>
+
+                {% for group in blood_groups %}
+                <option value="{{ group }}"
+                    {% if selected_blood_group == group %}selected{% endif %}>
+                    {{ group }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <select name="city">
+                <option value="">All Cities</option>
+
+                {% for city_name in cities %}
+                <option value="{{ city_name }}"
+                    {% if selected_city == city_name %}selected{% endif %}>
+                    {{ city_name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <p>Showing {{ donors|length }} donor(s)</p>
+
+    <!-- Donor Table -->
+    <div class="table-wrapper">
+
+        <table>
+
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Blood Group</th>
+                <th>City</th>
+                <th>Availability</th>
+                <th>Actions</th>
+            </tr>
+
+            {% for donor in donors %}
+
+            <tr>
+
+                <td>{{ donor[0] }}</td>
+                <td>{{ donor[1] }}</td>
+                <td>{{ donor[2] }}</td>
+                <td>{{ donor[3] }}</td>
+                <td>{{ donor[4] }}</td>
+
+                <!-- Availability -->
+                <td>
+
+                    {% if donor[5] == "Available" %}
+
+                        <span style="color:green;font-weight:bold;">
+                            Available
+                        </span>
+
+                    {% else %}
+
+                        <span style="color:red;font-weight:bold;">
+                            Unavailable
+                        </span>
+
+                    {% endif %}
+
+                </td>
+
+                <!-- Actions -->
+                <td>
+
+                    <form method="POST"
+                          action="{{ url_for('toggle_availability', donor_id=donor[0]) }}">
+
+                        <button type="submit"
+                                class="availability-btn
+                                {% if donor[5] == 'Available' %}
+                                    unavailable
+                                {% else %}
+                                    available
+                                {% endif %}">
+
+                            {% if donor[5] == "Available" %}
+                                Mark Unavailable
+                            {% else %}
+                                Mark Available
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+                    <a class="edit-btn"
+                       href="{{ url_for('edit_donor', donor_id=donor[0]) }}">
+                        Edit
+                    </a>
+
+                    <form method="POST"
+                          action="{{ url_for('delete_donor', donor_id=donor[0]) }}"
+                          onsubmit="return confirm('Are you sure you want to delete this donor?');">
+
+                        <button type="submit" class="delete-btn">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="7">No donors found.</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+
+        <p>
+            Showing page {{ current_page }} of {{ total_pages }}
+            ({{ total_filtered }} matching donors)
+        </p>
+
+        {% if total_pages > 1 %}
+
+            {% if current_page > 1 %}
+
+                <a href="{{ url_for('admin_dashboard',
+                    page=current_page-1,
+                    search=search,
+                    blood_group=selected_blood_group,
+                    city=selected_city) }}"
+                   class="edit-btn">
+                    Previous
+                </a>
+
+            {% endif %}
+
+            {% for p in range(1, total_pages + 1) %}
+
+                <a href="{{ url_for('admin_dashboard',
+                    page=p,
+                    search=search,
+                    blood_group=selected_blood_group,
+                    city=selected_city) }}"
+                   class="edit-btn"
+                   style="{% if p == current_page %}background:#d62828;{% else %}background:#555;{% endif %}">
+                    {{ p }}
+                </a>
+
+            {% endfor %}
+
+            {% if current_page < total_pages %}
+
+                <a href="{{ url_for('admin_dashboard',
+                    page=current_page+1,
+                    search=search,
+                    blood_group=selected_blood_group,
+                    city=selected_city) }}"
+                   class="edit-btn">
+                    Next
+                </a>
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- Chart JavaScript -->
+<script>
+
+    const bloodLabels = [
+        {% for group, count in blood_stats %}
+            {{ group | tojson }},
+        {% endfor %}
+    ];
+
+    const bloodValues = [
+        {% for group, count in blood_stats %}
+            {{ count }},
+        {% endfor %}
+    ];
+
+    new Chart(document.getElementById('bloodChart'), {
+        type: 'pie',
+
+        data: {
+            labels: bloodLabels,
+
+            datasets: [{
+                label: 'Number of Donors',
+                data: bloodValues
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+
+                title: {
+                    display: true,
+                    text: 'Donors by Blood Group'
+                }
+            }
+        }
+    });
+
+
+    const cityLabels = [
+        {% for city_name, count in city_stats %}
+            {{ city_name | tojson }},
+        {% endfor %}
+    ];
+
+    const cityValues = [
+        {% for city_name, count in city_stats %}
+            {{ count }},
+        {% endfor %}
+    ];
+
+    new Chart(document.getElementById('cityChart'), {
+        type: 'bar',
+
+        data: {
+            labels: cityLabels,
+
+            datasets: [{
+                label: 'Number of Donors',
+                data: cityValues
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                title: {
+                    display: true,
+                    text: 'Registered Donors by City'
+                }
+            }
+        }
+    });
+
+</script>
+
+</body>
+</html>

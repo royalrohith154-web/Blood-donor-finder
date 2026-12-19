@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>Blood Donor Finder</h2>
+        <a href="/">Home</a>
+    </nav>
+
+    <section class="register-section">
+
+        <div class="register-container">
+
+            <h1>Admin Login</h1>
+
+            <p class="register-text">
+                Login to manage donor records.
+            </p>
+
+            {% if error %}
+                <p style="color:red; text-align:center;">
+                    {{ error }}
+                </p>
+            {% endif %}
+
+            <form method="POST">
+
+                <label>Username</label>
+                <input type="text" name="username" required>
+
+                <label>Password</label>
+                <input type="password" name="password" required>
+
+                <button type="submit" class="register-btn">
+                    Login
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

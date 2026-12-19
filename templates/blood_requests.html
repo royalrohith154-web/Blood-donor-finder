@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blood Requests - Blood Donor Finder</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .requests-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .requests-container h1 {
+            text-align: center;
+            color: #b30000;
+        }
+
+        .request-card {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        .request-card h3 {
+            color: #b30000;
+        }
+
+        .request-card p {
+            margin: 10px 0;
+        }
+
+        .contact-btn {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #b30000;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .contact-btn:hover {
+            background: #800000;
+        }
+
+        .empty-message {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <h2>Blood Donor Finder</h2>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/register">Become a Donor</a>
+        <a href="/search">Find Donors</a>
+        <a href="/request-blood">Request Blood</a>
+    </div>
+</nav>
+
+<div class="requests-container">
+
+    <h1>🩸 Active Blood Requests</h1>
+
+    <p style="text-align:center;">
+        Help people find potential blood donors in their area.
+    </p>
+
+    {% if requests %}
+
+        {% for item in requests %}
+
+        <div class="request-card">
+
+            <h3>{{ item[1] }} needs {{ item[2] }} blood</h3>
+
+            <p><strong>City:</strong> {{ item[3] }}</p>
+
+            <p><strong>Units Required:</strong> {{ item[4] }}</p>
+
+            <p><strong>Hospital:</strong>
+                {{ item[5] if item[5] else 'Not provided' }}
+            </p>
+
+            <p><strong>Message:</strong>
+                {{ item[6] if item[6] else 'No additional message' }}
+            </p>
+
+            <p><strong>Status:</strong> {{ item[7] }}</p>
+
+            <a href="{{ url_for('contact_requester', request_id=item[0]) }}"
+               class="contact-btn">
+                Contact Requester
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-message">
+            <h3>No active blood requests available.</h3>
+            <p>New requests will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
