@@ -5,10 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <!-- Google Search Console Verification -->
     <meta name="google-site-verification"
-          content="<meta name="google-site-verification" content="x8FgyaZz3ujlBq_FJRNmEmURT4D_Tl6CdG6rhGuXyI4" />" />
+          content="x8FgyaZz3ujlBq_FJRNmEmURT4D_Tl6CdG6rhGuXyI4" />
 
     <title>Blood Donor Finder</title>
+
+    <meta name="description"
+          content="Blood Donor Finder connects blood donors with people in need. Search donors by blood group and city, register as a donor, or request blood.">
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
@@ -18,7 +22,6 @@
 
     <!-- Navigation -->
     <nav class="home-navbar">
-
         <div class="home-logo">
             <span>🩸</span> Blood Donor Finder
         </div>
@@ -32,13 +35,10 @@
             <a href="{{ url_for('admin_login') }}"
                class="home-admin-btn">Admin</a>
         </div>
-
     </nav>
-
 
     <!-- Hero Section -->
     <section class="home-hero">
-
         <div class="home-hero-content">
 
             <span class="home-tag">
@@ -57,7 +57,6 @@
             </p>
 
             <div class="home-buttons">
-
                 <a href="{{ url_for('search') }}"
                    class="home-primary-btn">
                     Find Blood Donors →
@@ -67,7 +66,6 @@
                    class="home-secondary-btn">
                     Become a Donor
                 </a>
-
             </div>
 
             <div class="home-trust">
@@ -75,18 +73,12 @@
                 <span>✓ Search by Blood Group</span>
                 <span>✓ City-Based Search</span>
             </div>
-
         </div>
-
 
         <!-- Right Side Illustration -->
         <div class="home-hero-visual">
-
             <div class="home-circle">
-
-                <div class="home-blood-icon">
-                    🩸
-                </div>
+                <div class="home-blood-icon">🩸</div>
 
                 <div class="home-floating-card card-one">
                     ❤️ Donate Blood
@@ -95,17 +87,12 @@
                 <div class="home-floating-card card-two">
                     🤝 Help Someone
                 </div>
-
             </div>
-
         </div>
-
     </section>
-
 
     <!-- Feature Section -->
     <section class="home-features">
-
         <div class="home-section-heading">
             <span>HOW IT WORKS</span>
             <h2>Help Someone in Three Steps</h2>
@@ -113,7 +100,6 @@
         </div>
 
         <div class="home-feature-grid">
-
             <div class="home-feature-card">
                 <div class="home-feature-icon">👤</div>
                 <h3>Register as Donor</h3>
@@ -140,15 +126,11 @@
                     know about the requirement.
                 </p>
             </div>
-
         </div>
-
     </section>
-
 
     <!-- Call to Action -->
     <section class="home-cta">
-
         <h2>Be Someone's Reason to Smile.</h2>
 
         <p>
@@ -159,13 +141,10 @@
         <a href="{{ url_for('register') }}">
             Register as a Donor →
         </a>
-
     </section>
-
 
     <!-- Footer -->
     <footer class="home-footer">
-
         <h3>🩸 Blood Donor Finder</h3>
 
         <p>Connecting Lives Through Blood Donation.</p>
@@ -176,8 +155,9 @@
             <a href="/blood-requests">Blood Requests</a>
         </div>
 
-        <small>© 2026 Blood Donor Finder. All rights reserved.</small>
-
+        <small>
+            © 2026 Blood Donor Finder. All rights reserved.
+        </small>
     </footer>
 
 </body>
