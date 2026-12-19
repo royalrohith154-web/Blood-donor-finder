@@ -1,3 +1,4 @@
+
 import os
 import sqlite3
 
@@ -10,25 +11,45 @@ from flask import (
     url_for,
     session
 )
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
 
 
 # =====================================================
 # CONFIGURATION
 # =====================================================
 
-# Load local admin.env.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Load local admin.env (only for local development).
 # Render environment variables take priority.
-load_dotenv("admin.env", override=False)
+ENV_FILE = os.path.join(BASE_DIR, "admin.env")
+load_dotenv(ENV_FILE, override=False)
 
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
-FLASK_SECRET_KEY = os.environ.get("FLASK_SECRET_KEY")
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "").strip()
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+FLASK_SECRET_KEY = os.getenv("FLASK_SECRET_KEY", "")
 
-if not all([ADMIN_USERNAME, ADMIN_PASSWORD, FLASK_SECRET_KEY]):
+# Check which settings are missing.
+missing_settings = []
+
+if not ADMIN_USERNAME:
+    missing_settings.append("ADMIN_USERNAME")
+
+if not ADMIN_PASSWORD:
+    missing_settings.append("ADMIN_PASSWORD")
+
+if not FLASK_SECRET_KEY:
+    missing_settings.append("FLASK_SECRET_KEY")
+
+if missing_settings:
     raise RuntimeError(
-        "Missing settings. Configure ADMIN_USERNAME, "
-        "ADMIN_PASSWORD and FLASK_SECRET_KEY in Render Environment."
+        "Missing environment variables: "
+        + ", ".join(missing_settings)
+        + ". Add them in Render Dashboard > "
+          "Your Web Service > Environment."
     )
 
 # Hash admin password.
@@ -38,7 +59,6 @@ app = Flask(__name__)
 app.secret_key = FLASK_SECRET_KEY
 
 # Database location.
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.path.join(BASE_DIR, "donors.db")
 
 
@@ -61,7 +81,6 @@ def create_table():
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # Donors table
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS donors (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -82,7 +101,6 @@ def create_table():
             ADD COLUMN availability TEXT DEFAULT 'Available'
         """)
 
-    # Blood requests table
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS blood_requests (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -753,7 +771,7 @@ def update_request_status(request_id):
 
 
 # =====================================================
-# INITIALIZE DATABASE FOR GUNICORN AND LOCAL RUNNING
+# INITIALIZE DATABASE
 # =====================================================
 
 create_table()
