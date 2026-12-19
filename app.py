@@ -2,35 +2,66 @@ import os
 import sqlite3
 
 from dotenv import load_dotenv
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import (
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    session
+)
 from werkzeug.security import generate_password_hash, check_password_hash
 
-# Load local admin credentials and Flask secret key.
-# Keep admin.env private; do not upload or share it.
-load_dotenv("admin.env")
 
-ADMIN_USERNAME = os.getenv("ADMIN_USERNAME")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
-FLASK_SECRET_KEY = os.getenv("FLASK_SECRET_KEY")
+# =====================================================
+# CONFIGURATION
+# =====================================================
 
-if not ADMIN_USERNAME or not ADMIN_PASSWORD or not FLASK_SECRET_KEY:
+# Load local admin.env.
+# Render environment variables take priority.
+load_dotenv("admin.env", override=False)
+
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
+FLASK_SECRET_KEY = os.environ.get("FLASK_SECRET_KEY")
+
+if not all([ADMIN_USERNAME, ADMIN_PASSWORD, FLASK_SECRET_KEY]):
     raise RuntimeError(
-        "Missing settings. Create admin.env with ADMIN_USERNAME, "
-        "ADMIN_PASSWORD and FLASK_SECRET_KEY."
+        "Missing settings. Configure ADMIN_USERNAME, "
+        "ADMIN_PASSWORD and FLASK_SECRET_KEY in Render Environment."
     )
 
-# Hash the admin password before comparing it during login.
+# Hash admin password.
 ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD)
 
 app = Flask(__name__)
 app.secret_key = FLASK_SECRET_KEY
 
+# Database location.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATABASE = os.path.join(BASE_DIR, "donors.db")
+
+
+# =====================================================
+# DATABASE CONNECTION
+# =====================================================
+
+def get_db_connection():
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+# =====================================================
+# CREATE DATABASE TABLES
+# =====================================================
 
 def create_table():
-    conn = sqlite3.connect("donors.db")
+
+    conn = get_db_connection()
     cursor = conn.cursor()
 
-    # Create donors table
+    # Donors table
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS donors (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -42,18 +73,16 @@ def create_table():
         )
     """)
 
-    # Check existing donor columns
     cursor.execute("PRAGMA table_info(donors)")
     columns = [column[1] for column in cursor.fetchall()]
 
-    # Add availability column to older databases
     if "availability" not in columns:
         cursor.execute("""
             ALTER TABLE donors
             ADD COLUMN availability TEXT DEFAULT 'Available'
         """)
 
-    # Create blood requests table
+    # Blood requests table
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS blood_requests (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -69,11 +98,11 @@ def create_table():
         )
     """)
 
-    # Check existing blood request columns
     cursor.execute("PRAGMA table_info(blood_requests)")
-    request_columns = [column[1] for column in cursor.fetchall()]
+    request_columns = [
+        column[1] for column in cursor.fetchall()
+    ]
 
-    # Add phone-sharing consent column to older databases
     if "share_contact" not in request_columns:
         cursor.execute("""
             ALTER TABLE blood_requests
@@ -83,9 +112,16 @@ def create_table():
     conn.commit()
     conn.close()
 
+    print("Database initialized successfully!")
+
+
+# =====================================================
+# REMOVE DUPLICATES
+# =====================================================
 
 def remove_duplicates():
-    conn = sqlite3.connect("donors.db")
+
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     cursor.execute("""
@@ -99,17 +135,28 @@ def remove_duplicates():
 
     conn.commit()
     conn.close()
+
     print("Duplicate records removed!")
 
+
+# =====================================================
+# HOME PAGE
+# =====================================================
 
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
+# =====================================================
+# DONOR REGISTRATION
+# =====================================================
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
+
     if request.method == "POST":
+
         name = request.form.get("name", "").strip()
         age = request.form.get("age", "").strip()
         blood_group = request.form.get("blood_group", "").strip()
@@ -127,10 +174,9 @@ def register():
         if age_number < 18 or age_number > 65:
             return "Donor age must be between 18 and 65."
 
-        conn = sqlite3.connect("donors.db")
+        conn = get_db_connection()
         cursor = conn.cursor()
 
-        # Check duplicate donor
         cursor.execute("""
             SELECT id FROM donors
             WHERE name = ? AND phone = ?
@@ -142,7 +188,6 @@ def register():
             conn.close()
             return "Donor already registered!"
 
-        # Save donor details
         cursor.execute("""
             INSERT INTO donors
             (name, age, blood_group, city, phone, availability)
@@ -160,34 +205,47 @@ def register():
     return render_template("register.html")
 
 
+# =====================================================
+# SEARCH DONORS
+# =====================================================
+
 @app.route("/search", methods=["GET", "POST"])
 def search():
+
     donors = []
 
     if request.method == "POST":
+
         blood_group = request.form.get("blood_group", "")
         city = request.form.get("city", "").strip()
 
-        conn = sqlite3.connect("donors.db")
+        conn = get_db_connection()
         cursor = conn.cursor()
 
         cursor.execute("""
             SELECT name, age, blood_group, city
             FROM donors
-            WHERE blood_group = ? AND city LIKE ?
+            WHERE blood_group = ?
+            AND city LIKE ?
+            AND availability = 'Available'
         """, (blood_group, "%" + city + "%"))
 
         donors = cursor.fetchall()
-        print("Search results:", donors)
+
         conn.close()
 
     return render_template("search.html", donors=donors)
 
 
+# =====================================================
 # ADMIN LOGIN
+# =====================================================
+
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
+
     if request.method == "POST":
+
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
 
@@ -195,8 +253,10 @@ def admin_login():
             username == ADMIN_USERNAME
             and check_password_hash(ADMIN_PASSWORD_HASH, password)
         ):
+
             session.clear()
             session["admin"] = True
+
             return redirect(url_for("admin_dashboard"))
 
         return render_template(
@@ -207,9 +267,13 @@ def admin_login():
     return render_template("admin_login.html")
 
 
+# =====================================================
 # ADMIN DASHBOARD
+# =====================================================
+
 @app.route("/admin/dashboard")
 def admin_dashboard():
+
     if not session.get("admin"):
         return redirect(url_for("admin_login"))
 
@@ -220,7 +284,7 @@ def admin_dashboard():
     page = request.args.get("page", 1, type=int)
     per_page = 5
 
-    conn = sqlite3.connect("donors.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     cursor.execute("SELECT COUNT(*) FROM donors")
@@ -245,6 +309,7 @@ def admin_dashboard():
         FROM donors
         WHERE name LIKE ?
     """
+
     values = ["%" + search + "%"]
 
     if blood_group:
@@ -257,17 +322,17 @@ def admin_dashboard():
 
     query += " ORDER BY id DESC"
 
-    # Get total matching donors
     cursor.execute(
         "SELECT COUNT(*) FROM (" + query + ")",
         values
     )
+
     total_filtered = cursor.fetchone()[0]
 
-    # Calculate total pages
-    total_pages = (total_filtered + per_page - 1) // per_page
+    total_pages = (
+        (total_filtered + per_page - 1) // per_page
+    )
 
-    # Keep page number within valid range
     if total_pages == 0:
         page = 1
     else:
@@ -275,22 +340,32 @@ def admin_dashboard():
 
     offset = (page - 1) * per_page
 
-    # Fetch donors for current page
     cursor.execute(
         query + " LIMIT ? OFFSET ?",
         values + [per_page, offset]
     )
+
     donors = cursor.fetchall()
 
-    cursor.execute(
-        "SELECT DISTINCT blood_group FROM donors ORDER BY blood_group"
-    )
-    blood_groups = [row[0] for row in cursor.fetchall()]
+    cursor.execute("""
+        SELECT DISTINCT blood_group
+        FROM donors
+        ORDER BY blood_group
+    """)
 
-    cursor.execute(
-        "SELECT DISTINCT city FROM donors ORDER BY city"
-    )
-    cities = [row[0] for row in cursor.fetchall()]
+    blood_groups = [
+        row[0] for row in cursor.fetchall()
+    ]
+
+    cursor.execute("""
+        SELECT DISTINCT city
+        FROM donors
+        ORDER BY city
+    """)
+
+    cities = [
+        row[0] for row in cursor.fetchall()
+    ]
 
     conn.close()
 
@@ -311,19 +386,29 @@ def admin_dashboard():
     )
 
 
+# =====================================================
 # ADMIN LOGOUT
+# =====================================================
+
 @app.route("/admin/logout")
 def admin_logout():
+
     session.clear()
+
     return redirect(url_for("admin_login"))
 
 
+# =====================================================
+# DELETE DONOR
+# =====================================================
+
 @app.route("/admin/delete/<int:donor_id>", methods=["POST"])
 def delete_donor(donor_id):
+
     if not session.get("admin"):
         return redirect(url_for("admin_login"))
 
-    conn = sqlite3.connect("donors.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     cursor.execute(
@@ -337,15 +422,21 @@ def delete_donor(donor_id):
     return redirect(url_for("admin_dashboard"))
 
 
+# =====================================================
+# EDIT DONOR
+# =====================================================
+
 @app.route("/admin/edit/<int:donor_id>", methods=["GET", "POST"])
 def edit_donor(donor_id):
+
     if not session.get("admin"):
         return redirect(url_for("admin_login"))
 
-    conn = sqlite3.connect("donors.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     if request.method == "POST":
+
         name = request.form["name"]
         age = request.form["age"]
         blood_group = request.form["blood_group"]
@@ -361,10 +452,16 @@ def edit_donor(donor_id):
 
         conn.commit()
         conn.close()
+
         return redirect(url_for("admin_dashboard"))
 
-    cursor.execute("SELECT * FROM donors WHERE id = ?", (donor_id,))
+    cursor.execute(
+        "SELECT * FROM donors WHERE id = ?",
+        (donor_id,)
+    )
+
     donor = cursor.fetchone()
+
     conn.close()
 
     if donor is None:
@@ -373,40 +470,56 @@ def edit_donor(donor_id):
     return render_template("edit_donor.html", donor=donor)
 
 
+# =====================================================
+# TOGGLE DONOR AVAILABILITY
+# =====================================================
+
 @app.route("/admin/toggle_availability/<int:donor_id>", methods=["POST"])
 def toggle_availability(donor_id):
+
     if not session.get("admin"):
         return redirect(url_for("admin_login"))
 
-    conn = sqlite3.connect("donors.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     cursor.execute(
         "SELECT availability FROM donors WHERE id = ?",
         (donor_id,)
     )
+
     donor = cursor.fetchone()
 
     if donor:
+
         new_status = (
             "Unavailable"
-            if donor[0] == "Available"
+            if donor["availability"] == "Available"
             else "Available"
         )
 
-        cursor.execute(
-            "UPDATE donors SET availability = ? WHERE id = ?",
-            (new_status, donor_id)
-        )
+        cursor.execute("""
+            UPDATE donors
+            SET availability = ?
+            WHERE id = ?
+        """, (new_status, donor_id))
+
         conn.commit()
 
     conn.close()
+
     return redirect(url_for("admin_dashboard"))
 
 
+# =====================================================
+# REQUEST BLOOD
+# =====================================================
+
 @app.route("/request-blood", methods=["GET", "POST"])
 def request_blood():
+
     if request.method == "POST":
+
         patient_name = request.form.get("patient_name", "").strip()
         blood_group = request.form.get("blood_group", "").strip()
         city = request.form.get("city", "").strip()
@@ -430,12 +543,14 @@ def request_blood():
 
         try:
             units_number = int(units)
+
             if units_number < 1:
                 return "Units must be at least 1."
+
         except ValueError:
             return "Please enter a valid number of units."
 
-        conn = sqlite3.connect("donors.db")
+        conn = get_db_connection()
         cursor = conn.cursor()
 
         cursor.execute("""
@@ -467,13 +582,16 @@ def request_blood():
     return render_template("request_blood.html")
 
 
-# PUBLIC BLOOD REQUESTS PAGE
+# =====================================================
+# PUBLIC BLOOD REQUESTS
+# =====================================================
+
 @app.route("/blood-requests")
 def public_blood_requests():
-    conn = sqlite3.connect("donors.db")
+
+    conn = get_db_connection()
     cursor = conn.cursor()
 
-    # Only admin-verified requests are shown publicly
     cursor.execute("""
         SELECT id, patient_name, blood_group, city,
                units, hospital, message, status
@@ -483,6 +601,7 @@ def public_blood_requests():
     """)
 
     requests_list = cursor.fetchall()
+
     conn.close()
 
     return render_template(
@@ -491,10 +610,14 @@ def public_blood_requests():
     )
 
 
-# CONTACT REQUESTER PAGE
+# =====================================================
+# CONTACT REQUESTER
+# =====================================================
+
 @app.route("/contact-requester/<int:request_id>")
 def contact_requester(request_id):
-    conn = sqlite3.connect("donors.db")
+
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     cursor.execute("""
@@ -505,15 +628,16 @@ def contact_requester(request_id):
     """, (request_id,))
 
     blood_request = cursor.fetchone()
+
     conn.close()
 
     if blood_request is None:
         return "Blood request not found.", 404
 
-    patient_name = blood_request[0]
-    phone = blood_request[1]
-    permission = blood_request[2]
-    status = blood_request[3]
+    patient_name = blood_request["patient_name"]
+    phone = blood_request["contact_number"]
+    permission = blood_request["share_contact"]
+    status = blood_request["status"]
 
     if status in ("Completed", "Rejected"):
         return "This blood request is no longer active."
@@ -531,13 +655,17 @@ def contact_requester(request_id):
     )
 
 
+# =====================================================
 # ADMIN BLOOD REQUESTS
+# =====================================================
+
 @app.route("/admin/requests")
 def admin_requests():
+
     if not session.get("admin"):
         return redirect(url_for("admin_login"))
 
-    conn = sqlite3.connect("donors.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     cursor.execute("""
@@ -549,6 +677,7 @@ def admin_requests():
     """)
 
     requests_list = cursor.fetchall()
+
     conn.close()
 
     return render_template(
@@ -557,22 +686,31 @@ def admin_requests():
     )
 
 
-# UPDATE BLOOD REQUEST STATUS (ADMIN)
+# =====================================================
+# UPDATE BLOOD REQUEST STATUS
+# =====================================================
+
 @app.route(
     "/admin/update-request/<int:request_id>",
     methods=["POST"]
 )
 def update_request_status(request_id):
+
     if not session.get("admin"):
         return redirect(url_for("admin_login"))
 
     new_status = request.form.get("status")
-    allowed_statuses = ["Verified", "Completed", "Rejected"]
+
+    allowed_statuses = [
+        "Verified",
+        "Completed",
+        "Rejected"
+    ]
 
     if new_status not in allowed_statuses:
         return "Invalid request status.", 400
 
-    conn = sqlite3.connect("donors.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     cursor.execute("""
@@ -581,9 +719,8 @@ def update_request_status(request_id):
         WHERE id = ?
     """, (new_status, request_id))
 
-    # Find matching donors when a request is verified.
-    # Matches are currently printed in the PyCharm terminal only.
     if new_status == "Verified":
+
         cursor.execute("""
             SELECT blood_group, city
             FROM blood_requests
@@ -593,7 +730,9 @@ def update_request_status(request_id):
         blood_request = cursor.fetchone()
 
         if blood_request:
-            required_group, required_city = blood_request
+
+            required_group = blood_request["blood_group"]
+            required_city = blood_request["city"]
 
             cursor.execute("""
                 SELECT name, phone, blood_group, city
@@ -604,6 +743,7 @@ def update_request_status(request_id):
             """, (required_group, required_city))
 
             matching_donors = cursor.fetchall()
+
             print("Matching donors:", matching_donors)
 
     conn.commit()
@@ -612,7 +752,23 @@ def update_request_status(request_id):
     return redirect(url_for("admin_requests"))
 
 
+# =====================================================
+# INITIALIZE DATABASE FOR GUNICORN AND LOCAL RUNNING
+# =====================================================
+
+create_table()
+
+
+# =====================================================
+# LOCAL DEVELOPMENT
+# =====================================================
+
 if __name__ == "__main__":
-    create_table()
-    print("Database created successfully!")
-    app.run(debug=True)
+
+    print("Blood Donor Finder started successfully!")
+
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=False
+    )
